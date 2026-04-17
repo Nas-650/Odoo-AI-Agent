@@ -13,6 +13,8 @@ import {
   EyeOff,
   Trash2,
   User,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import {
   fetchUserCredential,
@@ -32,6 +34,7 @@ function ConfigCredentialPanel({ config, orgId, userId }: ConfigCredentialPanel)
   const t = useTranslations("Settings.adminCredentials");
 
   const [loading, setLoading] = useState(true);
+  const [expanded, setExpanded] = useState(false);
   const [credential, setCredential] = useState<UserOdooCredential | null>(null);
   const [username, setUsername] = useState("");
   const [apiKey, setApiKey] = useState("");
@@ -97,31 +100,38 @@ function ConfigCredentialPanel({ config, orgId, userId }: ConfigCredentialPanel)
   }
 
   return (
-    <div className="rounded-lg border border-border bg-base overflow-hidden">
-      {/* Config header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-        <div className="min-w-0">
-          <p className="text-small font-medium truncate">{config.label || config.url}</p>
-          <p className="text-micro font-technical text-text-muted truncate">
-            {config.url} · {config.db_name}
-          </p>
+    <div className="rounded-lg border border-border bg-raised/30 overflow-hidden">
+      {/* Collapsed row */}
+      <button
+        type="button"
+        onClick={() => setExpanded((v) => !v)}
+        className="flex w-full items-center justify-between px-4 py-3 text-left hover:bg-raised/50 transition-colors"
+      >
+        <p className="text-small font-medium truncate min-w-0 mr-3">
+          {config.label || config.url}
+        </p>
+        <div className="flex items-center gap-2 shrink-0">
+          {loading ? (
+            <Loader2 size={13} strokeWidth={1.5} className="animate-spin text-text-muted" />
+          ) : isConfigured ? (
+            <span className="text-micro font-medium px-2 py-0.5 rounded-md bg-success-subtle text-success-solid">
+              {t("statusConfigured")}
+            </span>
+          ) : (
+            <span className="text-micro font-medium px-2 py-0.5 rounded-md bg-warning-subtle text-warning-solid">
+              {t("statusNotConfigured")}
+            </span>
+          )}
+          {expanded
+            ? <ChevronUp size={14} strokeWidth={1.5} className="text-text-muted" />
+            : <ChevronDown size={14} strokeWidth={1.5} className="text-text-muted" />
+          }
         </div>
-        {loading ? (
-          <Loader2 size={14} strokeWidth={1.5} className="animate-spin text-text-muted shrink-0" />
-        ) : isConfigured ? (
-          <span className="text-micro font-medium px-2 py-0.5 rounded-md bg-success-subtle text-success-solid shrink-0">
-            {t("statusConfigured")}
-          </span>
-        ) : (
-          <span className="text-micro font-medium px-2 py-0.5 rounded-md bg-warning-subtle text-warning-solid shrink-0">
-            {t("statusNotConfigured")}
-          </span>
-        )}
-      </div>
+      </button>
 
-      {/* Form */}
-      {!loading && (
-        <form onSubmit={handleSave} className="px-4 py-4 space-y-3">
+      {/* Expanded form */}
+      {expanded && !loading && (
+        <form onSubmit={handleSave} className="border-t border-border px-4 py-4 space-y-3">
           {isConfigured && credential && (
             <div className="flex items-center gap-2 rounded-md bg-raised px-3 py-2">
               <User size={13} strokeWidth={1.5} className="text-text-muted shrink-0" />
@@ -317,15 +327,6 @@ export function AdminUserCredentialsModal({
             )}
           </div>
 
-          {/* Footer */}
-          <div className="border-t border-border px-5 py-3 flex justify-end">
-            <button
-              onClick={onClose}
-              className="flex h-8 items-center px-4 rounded-md border border-border text-small text-text-secondary hover:bg-raised transition-colors"
-            >
-              {t("close")}
-            </button>
-          </div>
         </motion.div>
       </div>
     </AnimatePresence>
